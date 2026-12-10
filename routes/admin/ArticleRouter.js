@@ -13,6 +13,7 @@ class ArticleAdminRouter {
         this.router.post('/article/create', this.articleAdminController.createArticle)
         this.router.get('/article/:id', this.articleAdminController.getArticleForEdit)
         this.router.put('/article/:id', this.articleAdminController.updateArticle)
+        this.router.delete('/article/:id', this.articleAdminController.deleteArticle)
     }
 
     getRouter() {
