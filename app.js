@@ -1,5 +1,13 @@
 const express = require('express')
 
+const Article = require('./models/Article')
+const Author = require('./models/Author')
+
+const ArticleRepository = require('./repositories/ArticleRepository')
+const ArticleService = require('./services/ArticleService')
+const ArticleController = require('./controllers/ArticleController')
+const ArticleRouter = require('./routes/ArticleRouter')
+
 class Application {
     constructor(database) {
         this.database = database;
@@ -16,12 +24,12 @@ class Application {
     }
 
     initRoutes() {
-        this.app.get('/health', (req, res) => {
-            res.json({
-                ok: true,
-                connected: this.database.connection.readyState === 1
-            });
-        });
+        const articleRepository = new ArticleRepository(Article, Author)
+        const articleService = new ArticleService(articleRepository)
+        const articleController = new ArticleController(articleService)
+        const articleRouter = new ArticleRouter(articleController)
+
+        this.app.use('/', articleRouter.getRouter())
     }
 
     start() {
