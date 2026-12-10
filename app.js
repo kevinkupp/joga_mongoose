@@ -2,6 +2,7 @@ const express = require('express')
 
 const Article = require('./models/Article')
 const Author = require('./models/Author')
+const Tag = require('./models/Tag')
 
 const ArticleRepository = require('./repositories/ArticleRepository')
 const AuthorRepository = require('./repositories/AuthorRepository')
@@ -28,7 +29,7 @@ class Application {
     }
 
     initRoutes() {
-        const articleRepository = new ArticleRepository(Article, Author)
+        const articleRepository = new ArticleRepository(Article, Author, Tag)
         const articleService = new ArticleService(articleRepository)
         const articleController = new ArticleController(articleService)
         const articleRouter = new ArticleRouter(articleController)
