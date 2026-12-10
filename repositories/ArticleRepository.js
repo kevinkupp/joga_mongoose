@@ -4,62 +4,17 @@ class ArticleRepository {
         this.Author = AuthorModel;
     }
 
-    applyOptions(query, options = {}) {
-        if (options.sort) {
-            query = query.sort(options.sort);
-        }
-        if (options.populateAuthor) {
-            query = query.populate('author_id');
-        }
-        return query;
-    }
-
-    async findAll(options = {}) {
-        let query = this.Article.find(options.filter || {});
-        query = this.applyOptions(query, options);
-        const articles = await query.lean();
+    findAll = async () => {
+        const articles = await this.Article.find().lean()
 
         return articles.map(article => ({
             ...article,
             id: article._id.toString()
-        }));
+        }))
     }
-
-    async findById(id, options = {}) {
-        let query = this.Article.findById(id);
-        query = this.applyOptions(query, options);
-        return await query.lean();
-    }
-
-    async findOne(filter, options = {}) {
-        let query = this.Article.findOne(filter);
-        query = this.applyOptions(query, options);
-        return await query.lean();
-    }
-
-    async findBySlug(slug, options = {}) {
-        return await this.findOne({ slug }, options);
-    }
-
-    async create(data) {
-        const article = await this.Article.create(data);
-        return article.toObject();
-    }
-
-    async updateOne(filter, data) {
-        return await this.Article.updateOne(
-            filter,
-            { $set: data },
-            { runValidators: true }
-        );
-    }
-
-    async deleteOne(filter) {
-        return await this.Article.deleteOne(filter);
-    }
-
-    async countDocuments(filter = {}) {
-        return await this.Article.countDocuments(filter);
+    
+    findBySlug = async (slug) => {
+        return await this.Article.findOne({ slug }).populate({ path: 'author_id', select: 'name' }).lean()
     }
 }
 

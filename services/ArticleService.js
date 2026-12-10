@@ -12,10 +12,7 @@ class ArticleService {
     }
 
     getArticleBySlug(slug) {
-        return this.articleRepository.findOne(
-            { slug },
-            { populateAuthor: true }
-        );
+        return this.articleRepository.findBySlug(slug);
     }
 
     createArticle(data) {
