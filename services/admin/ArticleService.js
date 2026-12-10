@@ -11,6 +11,14 @@ class ArticleAdminService extends ArticleService {
             published: new Date()
         });
     }
+
+    getArticleForEdit(id) {
+        return this.articleRepository.findForEdit(id);
+    }
+
+    updateArticle(id, data) {
+        return this.articleRepository.updateById(id, data);
+    }
 }
 
 module.exports = ArticleAdminService;

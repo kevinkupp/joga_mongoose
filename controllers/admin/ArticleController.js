@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const ArticleController = require('../ArticleController');
 
 class ArticleAdminController extends ArticleController {
@@ -35,6 +36,59 @@ class ArticleAdminController extends ArticleController {
             message: 'New article is added',
             article
         })
+    }
+
+    getArticleForEdit = async (req, res) => {
+        if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+            return res.status(400).send('Invalid article id');
+        }
+
+        try {
+            const data = await this.articleService.getArticleForEdit(req.params.id);
+            if (!data) {
+                return res.status(404).send('Article not found');
+            }
+            return res.status(200).json(data);
+        } catch (error) {
+            return res.status(500).send(error.message);
+        }
+    }
+
+    updateArticle = async (req, res) => {
+        if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+            return res.status(400).send('Invalid article id');
+        }
+
+        const { name, slug, image, body, author_id, tags } = req.body || {};
+        if (
+            ![name, slug, image, body].every(
+                value => typeof value === 'string' && value.trim()
+            ) ||
+            !mongoose.isObjectIdOrHexString(author_id) ||
+            !Array.isArray(tags) ||
+            !tags.every(mongoose.isObjectIdOrHexString)
+        ) {
+            return res.status(400).send('Invalid article data');
+        }
+
+        try {
+            const article = await this.articleService.updateArticle(
+                req.params.id,
+                { name, slug, image, body, author_id, tags }
+            );
+            if (!article) {
+                return res.status(404).send('Article not found');
+            }
+            return res.status(200).json({ article });
+        } catch (error) {
+            if (error.code === 11000) {
+                return res.status(409).send('An article with this slug already exists');
+            }
+            if (error.name === 'ValidationError' || error.name === 'CastError') {
+                return res.status(400).send(error.message);
+            }
+            return res.status(500).send(error.message);
+        }
     }
 }
 

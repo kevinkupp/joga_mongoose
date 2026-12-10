@@ -11,6 +11,8 @@ class ArticleAdminRouter {
 
     configureRoutes() {
         this.router.post('/article/create', this.articleAdminController.createArticle)
+        this.router.get('/article/:id', this.articleAdminController.getArticleForEdit)
+        this.router.put('/article/:id', this.articleAdminController.updateArticle)
     }
 
     getRouter() {

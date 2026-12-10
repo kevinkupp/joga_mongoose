@@ -54,7 +54,7 @@ class Application {
         this.app.use('/authors', authorRouter.getRouter())
         this.app.use('/tags', tagRouter.getRouter())
 
-        const articleAdminRepository = new ArticleAdminRepository(Article, Author)
+        const articleAdminRepository = new ArticleAdminRepository(Article, Author, Tag)
         const articleAdminService = new ArticleAdminService(articleAdminRepository)
         const articleAdminController = new ArticleAdminController(articleAdminService)
         const articleAdminRouter = new ArticleAdminRouter(articleAdminController)
