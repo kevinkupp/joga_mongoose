@@ -16,6 +16,10 @@ const TagController = require('./controllers/TagController')
 const ArticleRouter = require('./routes/ArticleRouter')
 const AuthorRouter = require('./routes/AuthorRouter')
 const TagRouter = require('./routes/TagRouter')
+const ArticleAdminRepository = require('./repositories/admin/ArticleRepository')
+const ArticleAdminController = require('./controllers/admin/ArticleController')
+const ArticleAdminRouter = require('./routes/admin/ArticleRouter')
+const ArticleAdminService = require('./services/admin/ArticleService')
 
 class Application {
     constructor(database) {
@@ -49,6 +53,13 @@ class Application {
         this.app.use('/', articleRouter.getRouter())
         this.app.use('/authors', authorRouter.getRouter())
         this.app.use('/tags', tagRouter.getRouter())
+
+        const articleAdminRepository = new ArticleAdminRepository(Article, Author)
+        const articleAdminService = new ArticleAdminService(articleAdminRepository)
+        const articleAdminController = new ArticleAdminController(articleAdminService)
+        const articleAdminRouter = new ArticleAdminRouter(articleAdminController)
+
+        this.app.use('/admin', articleAdminRouter.getRouter())
     }
 
     start() {
