@@ -1,34 +1,39 @@
-const Author = require('../models/Author');
+const mongoose = require('mongoose')
+const mapToEntity = require('../utils/mapToEntity')
 
-const findAll = ({ filter = {}, sort = {} } = {}) => (
-    Author.find(filter).sort(sort).lean()
-);
+class AuthorRepository {
 
-const findOne = (filter) => Author.findOne(filter).lean();
+    constructor(AuthorModel, ArticleModel) {
+        this.Author = AuthorModel
+        this.Article = ArticleModel
+    }
 
-const findById = (id) => Author.findById(id).lean();
+    findAll = async () => {
+        const authors = await this.Author.find().lean()
+        return authors.map(mapToEntity)
+    }
 
-const create = async (data) => {
-    const author = await Author.create(data);
-    return author.toObject();
-};
+    findByPk = async (id) => {
+        const author = await this.Author.findById(id).lean()
+        return mapToEntity(author)
+    }
 
-const updateOne = (filter, data) => Author.updateOne(
-    filter,
-    { $set: data },
-    { runValidators: true }
-);
+    findByIdWithArticles = async (id) => {
+        if (!mongoose.isObjectIdOrHexString(id)) return null
+        
+        const author = await this.Author
+                .findById(id)
+                .populate('articles')
+                .lean()
+            
+            if (!author) {
+                return null
+            }
 
-const deleteOne = (filter) => Author.deleteOne(filter);
-
-const countDocuments = (filter = {}) => Author.countDocuments(filter);
-
-module.exports = {
-    findAll,
-    findOne,
-    findById,
-    create,
-    updateOne,
-    deleteOne,
-    countDocuments
-};
+            return {
+                ...mapToEntity(author),
+                articles: author.articles.map(mapToEntity)
+            }
+    }
+}
+module.exports = AuthorRepository
